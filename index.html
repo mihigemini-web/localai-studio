@@ -1,36 +1,365 @@
+
 <!doctype html>
 <html lang="ms">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#0b1020"><title>LocalAI Studio</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1020">
+<title>LocalAI Studio</title>
 <style>
 :root{color-scheme:dark;--bg:#0a1020;--panel:#121d32;--line:#293957;--text:#edf2ff;--muted:#9aa8c0}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% 0%,#1c2c55,transparent 42%),var(--bg);color:var(--text);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 15% 0%,#1c2c55,transparent 42%),var(--bg);color:var(--text);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}
 .wrap{max-width:850px;min-height:100vh;margin:auto;padding:20px 15px;display:flex;flex-direction:column}
-header{display:flex;justify-content:space-between;align-items:center;gap:12px}.brand{display:flex;align-items:center;gap:10px}.logo{width:40px;height:40px;border-radius:13px;background:linear-gradient(135deg,#9ba8ff,#65dfc6);display:grid;place-items:center;color:#08111e;font-weight:900;font-size:20px}h1{font-size:18px;margin:0}.sub{font-size:12px;color:var(--muted);margin-top:3px}
-button{cursor:pointer}.reset{border:1px solid var(--line);background:#111b2d;color:#dce6fa;border-radius:10px;padding:9px 12px}
-main{width:100%;max-width:720px;margin:auto;flex:1;display:flex;flex-direction:column}.hero{text-align:center;padding:55px 5px 22px}.tag{font-size:11px;letter-spacing:2px;color:#7ce3cc;font-weight:700}.hero h2{font-size:clamp(30px,7vw,45px);line-height:1.13;letter-spacing:-1.5px;margin:14px 0}.grad{background:linear-gradient(90deg,#aab5ff,#70e5cc);background-clip:text;color:transparent}.hero p{color:var(--muted);line-height:1.6;max-width:520px;margin:auto}
-.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:25px 0}.tile{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:14px;color:var(--text);text-align:left;font-weight:600}.tile small{display:block;color:var(--muted);font-weight:400;margin-top:5px}
-#chat{display:none;flex:1;max-height:62vh;overflow:auto;padding:16px 0}.msg{display:flex;gap:10px;margin:14px 0}.avatar{width:30px;height:30px;flex:none;border-radius:10px;background:#293b60;display:grid;place-items:center;font-size:10px;font-weight:700}.user .avatar{background:#24534d;color:#a5f4dc}.bubble{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65;font-size:14px;background:var(--panel);border:1px solid var(--line);border-radius:4px 14px 14px 14px;padding:13px 15px;max-width:calc(100% - 40px)}.user .bubble{background:#192740}
-.composer{position:sticky;bottom:0;padding-top:16px;background:linear-gradient(transparent,var(--bg) 22%)}.entry{display:flex;gap:8px;align-items:flex-end;background:var(--panel);border:1px solid #3a4a69;border-radius:16px;padding:8px}textarea{flex:1;min-width:0;resize:none;min-height:46px;max-height:140px;border:0;outline:0;background:transparent;color:var(--text);font:15px inherit;padding:12px 7px}textarea::placeholder{color:#8492aa}.send{border:0;border-radius:11px;padding:13px 15px;background:linear-gradient(135deg,#a1adff,#70e2c9);font-weight:800;color:#08111d}.send:disabled{opacity:.5}.foot{text-align:center;color:#7786a0;font-size:11px;margin:11px}.error{color:#ffb3b3}
-@media(max-width:520px){.tiles{grid-template-columns:1fr}.hero{padding-top:42px}.wrap{padding:16px 12px}}
-</style></head>
-<body><div class="wrap">
-<header><div class="brand"><div class="logo">L</div><div><h1>LocalAI Studio</h1><div class="sub">Pembantu AI anda</div></div></div><button class="reset" id="reset">Chat baru ↗</button></header>
+header{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{width:40px;height:40px;border-radius:13px;background:linear-gradient(135deg,#9ba8ff,#65dfc6);display:grid;place-items:center;color:#08111e;font-weight:900;font-size:20px}
+h1{font-size:18px;margin:0}
+.sub{font-size:12px;color:var(--muted);margin-top:3px}
+button{cursor:pointer}
+.reset,.tab{border:1px solid var(--line);background:#111b2d;color:#dce6fa;border-radius:10px;padding:10px 13px}
+main{width:100%;max-width:720px;margin:auto;flex:1;display:flex;flex-direction:column}
+.tabs{display:flex;gap:9px;margin:25px 0 10px}
+.tab{flex:1;font-weight:700}
+.tab.active{background:linear-gradient(135deg,#6576c7,#368f91);border-color:#7189cf;color:white}
+.hero{text-align:center;padding:38px 5px 20px}
+.tag{font-size:11px;letter-spacing:2px;color:#7ce3cc;font-weight:700}
+.hero h2{font-size:clamp(30px,7vw,45px);line-height:1.13;letter-spacing:-1.5px;margin:14px 0}
+.grad{background:linear-gradient(90deg,#aab5ff,#70e5cc);background-clip:text;color:transparent}
+.hero p{color:var(--muted);line-height:1.6;max-width:520px;margin:auto}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:25px 0}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:14px;color:var(--text);text-align:left;font-weight:600}
+.tile small{display:block;color:var(--muted);font-weight:400;margin-top:5px}
+#chat{display:none;flex:1;max-height:55vh;overflow:auto;padding:16px 0}
+.msg{display:flex;gap:10px;margin:14px 0}
+.avatar{width:30px;height:30px;flex:none;border-radius:10px;background:#293b60;display:grid;place-items:center;font-size:10px;font-weight:700}
+.user .avatar{background:#24534d;color:#a5f4dc}
+.bubble{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65;font-size:14px;background:var(--panel);border:1px solid var(--line);border-radius:4px 14px 14px 14px;padding:13px 15px;max-width:calc(100% - 40px)}
+.user .bubble{background:#192740}
+.composer{position:sticky;bottom:0;padding-top:16px;background:linear-gradient(transparent,var(--bg) 22%)}
+.entry{display:flex;gap:8px;align-items:flex-end;background:var(--panel);border:1px solid #3a4a69;border-radius:16px;padding:8px}
+textarea{flex:1;min-width:0;resize:vertical;min-height:70px;max-height:180px;border:0;outline:0;background:transparent;color:var(--text);font:15px -apple-system,sans-serif;padding:12px 7px}
+textarea::placeholder{color:#8492aa}
+.send{border:0;border-radius:11px;padding:13px 15px;background:linear-gradient(135deg,#a1adff,#70e2c9);font-weight:800;color:#08111d}
+.send:disabled{opacity:.5}
+.foot{text-align:center;color:#7786a0;font-size:11px;margin:11px}
+.error{color:#ffb3b3}
+#videoPanel{display:none;padding:15px 0 25px}
+.field{margin:17px 0}
+.field label{display:block;font-size:13px;color:#b9c6dc;margin-bottom:9px}
+select{width:100%;padding:14px;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:11px;font-size:15px}
+.videoPrompt{width:100%;min-height:150px;background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:14px;color:var(--text);font:15px -apple-system,sans-serif;resize:vertical;outline:none}
+.generate{width:100%;padding:16px;border:0;border-radius:12px;background:linear-gradient(120deg,#9ba8ff,#65dfc6);font-weight:800;font-size:16px;color:#08111e}
+.generate:disabled{opacity:.5}
+.info{background:#14233c;border:1px solid var(--line);border-radius:12px;padding:14px;color:var(--muted);font-size:13px;line-height:1.7;margin:15px 0}
+#videoStatus{margin-top:18px;padding:14px;background:var(--panel);border:1px solid var(--line);border-radius:12px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+#videoResult{display:none;width:100%;margin-top:18px;border-radius:12px;background:#000}
+.download{display:none;text-align:center;margin-top:12px;color:#8de5d0}
+.download a{color:#8de5d0}
+@media(max-width:520px){.tiles{grid-template-columns:1fr}.wrap{padding:16px 12px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+<div class="brand">
+<div class="logo">L</div>
+<div>
+<h1>LocalAI Studio</h1>
+<div class="sub">Pembantu AI anda</div>
+</div>
+</div>
+<button class="reset" id="reset">Chat baru ↗</button>
+</header>
+
 <main>
-<section class="hero" id="hero"><div class="tag">IDEA · KREATIVITI · PRODUKTIVITI</div><h2>Apa yang kita nak<br><span class="grad">cipta hari ini?</span></h2><p>Tanya soalan, rancang idea atau selesaikan kerja dengan pembantu AI anda.</p>
+
+<div class="tabs">
+<button class="tab active" id="chatTab">✦ AI Chat</button>
+<button class="tab" id="videoTab">▶ AI Video</button>
+</div>
+
+<section id="chatPanel">
+<section class="hero" id="hero">
+<div class="tag">IDEA · KREATIVITI · PRODUKTIVITI</div>
+<h2>Apa yang kita nak<br><span class="grad">cipta hari ini?</span></h2>
+<p>Tanya soalan, rancang idea atau selesaikan kerja dengan pembantu AI anda.</p>
+
 <div class="tiles">
 <button class="tile" data-p="Beri saya 10 idea konten TikTok untuk bisnes makanan.">✦ Idea konten TikTok<small>Hook, skrip dan caption</small></button>
 <button class="tile" data-p="Bina pelan pemasaran untuk produk baharu.">↗ Pelan pemasaran<small>Strategi dan tindakan</small></button>
 <button class="tile" data-p="Terangkan cara mengira kos makanan dan margin keuntungan.">◫ Kira kos makanan<small>Kos, harga dan margin</small></button>
 <button class="tile" data-p="Bantu saya susun idea perniagaan menjadi pelan tindakan.">⌘ Rancang perniagaan<small>Susun idea jadi langkah</small></button>
-</div></section>
+</div>
+</section>
+
 <section id="chat" aria-live="polite"></section>
-<div class="composer"><div class="entry"><textarea id="prompt" rows="1" placeholder="Tulis mesej anda di sini..."></textarea><button class="send" id="send">Hantar ↑</button></div><div class="foot">AI boleh tersilap. Semak maklumat penting sebelum bertindak.</div></div>
-</main></div>
+
+<div class="composer">
+<div class="entry">
+<textarea id="prompt" rows="1" placeholder="Tulis mesej anda di sini..."></textarea>
+<button class="send" id="send">Hantar ↑</button>
+</div>
+<div class="foot">AI boleh tersilap. Semak maklumat penting sebelum bertindak.</div>
+</div>
+</section>
+
+<section id="videoPanel">
+<div class="hero">
+<div class="tag">SEEDANCE 2.5 · OFFICIAL</div>
+<h2>Cipta video<br><span class="grad">imaginasi anda.</span></h2>
+<p>Terangkan video yang anda mahu. AI akan cuba menghasilkan video berdasarkan arahan anda.</p>
+</div>
+
+<div class="field">
+<label for="videoPrompt">Prompt video</label>
+<textarea id="videoPrompt" class="videoPrompt" placeholder="Contoh: Cinematic shot of a Malaysian man walking through a rainy Kuala Lumpur street at night, realistic lighting, smooth camera movement..."></textarea>
+</div>
+
+<div class="field">
+<label for="resolution">Resolusi video</label>
+<select id="resolution">
+<option value="480p">480P – Ekonomi</option>
+<option value="720p" selected>720P – HD</option>
+<option value="1080p">1080P – Full HD</option>
+</select>
+</div>
+
+<div class="info">
+<strong>Model:</strong> Seedance 2.5 Official<br>
+<strong>Jenis:</strong> Text-to-Video<br>
+<strong>Nota:</strong> Kos bergantung pada resolusi, durasi dan saluran API yang digunakan. Semak harga sebelum generate.
+</div>
+
+<button class="generate" id="generate">▶ Generate Video</button>
+
+<div id="videoStatus" style="display:none" aria-live="polite"></div>
+
+<video id="videoResult" controls playsinline></video>
+
+<div class="download" id="download">
+<a id="downloadLink" href="#" target="_blank" rel="noopener">Buka / Download Video ↗</a>
+</div>
+
+<div class="foot">Jangan tutup halaman semasa video sedang diproses.</div>
+</section>
+
+</main>
+</div>
+
 <script>
-const chat=document.querySelector("#chat"),hero=document.querySelector("#hero"),input=document.querySelector("#prompt"),send=document.querySelector("#send");let messages=[];
-function add(role,text){const row=document.createElement("div");row.className="msg "+role;const av=document.createElement("div");av.className="avatar";av.textContent=role==="user"?"ANDA":"AI";const b=document.createElement("div");b.className="bubble";b.textContent=text;row.append(av,b);chat.append(row);chat.scrollTop=chat.scrollHeight;return b}
-async function ask(text=input.value.trim()){if(!text||send.disabled)return;hero.style.display="none";chat.style.display="block";input.value="";input.style.height="46px";messages.push({role:"user",content:text});add("user",text);send.disabled=true;const wait=add("assistant","Sedang berfikir…");try{const r=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages})});const d=await r.json();if(!r.ok)throw Error(d.error||"Permintaan gagal");wait.textContent=d.answer;messages.push({role:"assistant",content:d.answer})}catch(e){wait.textContent="Ralat: "+e.message;wait.classList.add("error");messages.pop()}finally{send.disabled=false;input.focus();chat.scrollTop=chat.scrollHeight}}
-send.onclick=()=>ask();input.onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();ask()}};input.oninput=()=>{input.style.height="46px";input.style.height=Math.min(input.scrollHeight,140)+"px"};document.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>ask(b.dataset.p));document.querySelector("#reset").onclick=()=>{messages=[];chat.innerHTML="";chat.style.display="none";hero.style.display="block";input.value="";input.focus()};
-</script></body></html>
+const chat=document.querySelector("#chat");
+const hero=document.querySelector("#hero");
+const input=document.querySelector("#prompt");
+const send=document.querySelector("#send");
+const chatPanel=document.querySelector("#chatPanel");
+const videoPanel=document.querySelector("#videoPanel");
+const chatTab=document.querySelector("#chatTab");
+const videoTab=document.querySelector("#videoTab");
+
+let messages=[];
+
+function switchTab(tab){
+const isVideo=tab==="video";
+chatPanel.style.display=isVideo?"none":"block";
+videoPanel.style.display=isVideo?"block":"none";
+chatTab.classList.toggle("active",!isVideo);
+videoTab.classList.toggle("active",isVideo);
+}
+
+chatTab.onclick=()=>switchTab("chat");
+videoTab.onclick=()=>switchTab("video");
+
+function add(role,text){
+const row=document.createElement("div");
+row.className="msg "+role;
+const av=document.createElement("div");
+av.className="avatar";
+av.textContent=role==="user"?"ANDA":"AI";
+const b=document.createElement("div");
+b.className="bubble";
+b.textContent=text;
+row.append(av,b);
+chat.append(row);
+chat.scrollTop=chat.scrollHeight;
+return b;
+}
+
+async function ask(text=input.value.trim()){
+if(!text||send.disabled)return;
+
+hero.style.display="none";
+chat.style.display="block";
+input.value="";
+input.style.height="46px";
+
+messages.push({role:"user",content:text});
+add("user",text);
+send.disabled=true;
+
+const wait=add("assistant","Sedang berfikir…");
+
+try{
+const r=await fetch("/api/chat",{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify({messages})
+});
+
+const d=await r.json();
+
+if(!r.ok)throw Error(d.error||"Permintaan gagal");
+
+wait.textContent=d.answer;
+messages.push({role:"assistant",content:d.answer});
+
+}catch(e){
+wait.textContent="Ralat: "+e.message;
+wait.classList.add("error");
+messages.pop();
+}finally{
+send.disabled=false;
+input.focus();
+chat.scrollTop=chat.scrollHeight;
+}
+}
+
+send.onclick=()=>ask();
+
+input.onkeydown=e=>{
+if(e.key==="Enter"&&!e.shiftKey){
+e.preventDefault();
+ask();
+}
+};
+
+input.oninput=()=>{
+input.style.height="46px";
+input.style.height=Math.min(input.scrollHeight,140)+"px";
+};
+
+document.querySelectorAll("[data-p]").forEach(b=>{
+b.onclick=()=>ask(b.dataset.p);
+});
+
+document.querySelector("#reset").onclick=()=>{
+messages=[];
+chat.innerHTML="";
+chat.style.display="none";
+hero.style.display="block";
+input.value="";
+switchTab("chat");
+input.focus();
+};
+
+// VIDEO GENERATOR
+
+const generate=document.querySelector("#generate");
+const videoPrompt=document.querySelector("#videoPrompt");
+const videoStatus=document.querySelector("#videoStatus");
+const videoResult=document.querySelector("#videoResult");
+const download=document.querySelector("#download");
+const downloadLink=document.querySelector("#downloadLink");
+
+function showStatus(text,error=false){
+videoStatus.style.display="block";
+videoStatus.textContent=text;
+videoStatus.style.color=error?"#ffaaaa":"#a9e8dc";
+}
+
+function sleep(ms){
+return new Promise(resolve=>setTimeout(resolve,ms));
+}
+
+async function checkStatus(taskId){
+for(let i=0;i<120;i++){
+await sleep(5000);
+
+showStatus("⏳ Video sedang diproses...\nSemakan "+(i+1)+" daripada 120");
+
+const r=await fetch("/api/video",{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify({
+action:"status",
+task_id:taskId
+})
+});
+
+const d=await r.json();
+
+if(!r.ok){
+throw Error(d.error||"Gagal menyemak status.");
+}
+
+const result=d.data||d;
+const url=result.output_url||result.video_url||result.url;
+const status=String(result.status||"").toLowerCase();
+
+if(url){
+videoResult.src=url;
+videoResult.style.display="block";
+downloadLink.href=url;
+download.style.display="block";
+showStatus("✅ Video berjaya dijana!");
+try{await videoResult.play()}catch(e){}
+return;
+}
+
+if(result.is_final===true||["failed","error","cancelled"].includes(status)){
+throw Error(result.msg||result.message||"Proses video gagal. Semak maklumat API.");
+}
+}
+
+throw Error("Masa menunggu tamat. Cuba semak semula kemudian.");
+}
+
+generate.onclick=async()=>{
+const prompt=videoPrompt.value.trim();
+
+if(!prompt){
+showStatus("Sila masukkan prompt video dahulu.",true);
+return;
+}
+
+generate.disabled=true;
+generate.textContent="Sedang menghantar...";
+videoResult.style.display="none";
+videoResult.removeAttribute("src");
+download.style.display="none";
+
+try{
+showStatus("⏳ Menghantar arahan ke Seedance 2.5 Official...");
+
+const r=await fetch("/api/video",{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify({
+action:"generate",
+prompt,
+resolution:document.querySelector("#resolution").value
+})
+});
+
+const d=await r.json();
+
+if(!r.ok)throw Error(d.error||"Gagal memulakan video.");
+
+if(!d.task_id)throw Error("Task ID tidak diterima.");
+
+showStatus("✅ Permintaan diterima.\nTask ID: "+d.task_id+"\nMenunggu video siap...");
+
+generate.textContent="Video sedang dijana...";
+await checkStatus(d.task_id);
+
+}catch(e){
+showStatus("❌ "+e.message,true);
+}finally{
+generate.disabled=false;
+generate.textContent="▶ Generate Video";
+}
+};
+</script>
+</body>
+</html>
